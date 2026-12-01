@@ -1,0 +1,14 @@
+[project]
+name = "Advent of Code 2026"
+requires-python = "==3.13.15"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff.lint]
+preview = true
+extend-select = ["E302", "E303", "W292", "W391"]
