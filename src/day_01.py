@@ -3,6 +3,8 @@ from collections import Counter
 
 from utils import load_input
 
+DAY = 1
+
 
 def do_the_thing(data: list[str], get_most_common: bool) -> int:
     counter = Counter(data)
@@ -14,10 +16,10 @@ def do_the_thing(data: list[str], get_most_common: bool) -> int:
 
 
 def part_1(is_test: bool) -> int:
-    data = load_input(1, is_test)
+    data = load_input(DAY, is_test)
     return do_the_thing(data, get_most_common=True)
 
 
 def part_2(is_test: bool) -> int:
-    data = load_input(1, is_test)
+    data = load_input(DAY, is_test)
     return do_the_thing(data, get_most_common=False)
