@@ -34,3 +34,26 @@ for dir in data/real data/test; do
     touch "$dir/${day_padded}.txt"
     echo "Created $dir/${day_padded}.txt"
 done
+
+# Download the real input, but only if the file is still empty (acts as a local cache)
+input_file="data/real/${day_padded}.txt"
+if [[ -s $input_file ]]; then
+    echo "$input_file already has content, not downloading"
+elif [[ -z ${AOC_TOKEN:-} ]]; then
+    echo "AOC_TOKEN is not set, skipping input download" >&2
+elif [[ -z ${AOC_EMAIL:-} ]]; then
+    echo "AOC_EMAIL is not set, skipping input download" >&2
+else
+    tmp_file=$(mktemp)
+    if curl --silent --show-error --fail \
+        --cookie "session=${AOC_TOKEN}" \
+        --user-agent "new_day.sh by ${AOC_EMAIL}" \
+        "https://adventofcode.com/2026/day/${day_num}/input" \
+        --output "$tmp_file"; then
+        mv "$tmp_file" "$input_file"
+        echo "Downloaded input to $input_file"
+    else
+        rm -f "$tmp_file"
+        echo "Input download failed (puzzle not released yet, or AOC_TOKEN expired?)" >&2
+    fi
+fi
