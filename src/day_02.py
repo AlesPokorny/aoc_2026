@@ -12,12 +12,7 @@ def calculate_distance(program: list[str]) -> int:
     for waypoint in program:
         i = d[waypoint]
 
-        if i < prev_i:
-            distance += i + (6 - prev_i)
-        elif i == prev_i:
-            distance += 6
-        else:
-            distance += i - prev_i
+        distance += (i - prev_i - 1) % 6 + 1
 
         prev_i = i
     return distance
@@ -25,7 +20,6 @@ def calculate_distance(program: list[str]) -> int:
 
 def part_1(is_test: bool) -> int:
     program = load_input(DAY, is_test)[0]
-
     return calculate_distance(program)
 
 
@@ -37,7 +31,7 @@ def part_2(is_test: bool) -> int:
     for c in "rvbgyo":
         n = program.count(c)
 
-        if n != 0:
+        if n:
             distance += (n - 1) * 6 + (5-offset)
             offset = 0
         else:
