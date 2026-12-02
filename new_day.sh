@@ -28,6 +28,29 @@ fi
 sed "s/^DAY = 0$/DAY = ${day_num}/" "$template" > "$file"
 echo "Created $file"
 
+
+test_file="test/test_all.py"
+if [[ ! -f $test_file ]]; then
+    echo "$test_file not found, skipping test cases" >&2
+elif ! grep -q '^    \],$' "$test_file"; then
+    echo "Couldn't find the end of the test case list in $test_file, skipping" >&2
+else
+    tmp_test=$(mktemp)
+    awk -v d="$day_num" '
+        !done && /^    \],$/ {
+            print "        (" d ", 1, True, 1),"
+            print "        (" d ", 1, False, 1),"
+            print "        (" d ", 2, True, 1),"
+            print "        (" d ", 2, False, 1),"
+            done = 1
+        }
+        { print }
+    ' "$test_file" > "$tmp_test"
+    mv "$tmp_test" "$test_file"
+    echo "Added test cases for day $day_num to $test_file"
+fi
+
+
 # Empty input files; touch leaves an existing file's contents untouched
 for dir in data/real data/test; do
     mkdir -p "$dir"
