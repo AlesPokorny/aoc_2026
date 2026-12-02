@@ -31,7 +31,16 @@ def part_1(is_test: bool) -> int:
 
 def part_2(is_test: bool) -> int:
     program = load_input(DAY, is_test)[0]
-    sorter = {c: v for v, c in enumerate("rvbgyo")}
-    program = sorted(program, key=lambda x: sorter[x])
 
-    return calculate_distance(program)
+    distance = 1
+    offset = 0
+    for c in "rvbgyo":
+        n = program.count(c)
+
+        if n != 0:
+            distance += (n - 1) * 6 + (5-offset)
+            offset = 0
+        else:
+            offset += 1
+
+    return distance
