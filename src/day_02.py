@@ -26,15 +26,14 @@ def part_1(is_test: bool) -> int:
 def part_2(is_test: bool) -> int:
     program = load_input(DAY, is_test)[0]
 
-    distance = 1
-    offset = 0
-    for c in "rvbgyo":
-        n = program.count(c)
+    n_unique = len(set(program))
 
-        if n:
-            distance += (n - 1) * 6 + (5-offset)
-            offset = 0
-        else:
-            offset += 1
+    distance = len(program) * 6 - (n_unique - 1) - (6 - n_unique) 
+
+    for c in "oygbvr":
+        if c in program:
+            break
+
+        distance += 1
 
     return distance
