@@ -26,9 +26,7 @@ def part_1(is_test: bool) -> int:
 def part_2(is_test: bool) -> int:
     program = load_input(DAY, is_test)[0]
 
-    n_unique = len(set(program))
-
-    distance = len(program) * 6 - (n_unique - 1) - (6 - n_unique) 
+    distance = len(program) * 6 - 5
 
     for c in "oygbvr":
         if c in program:
