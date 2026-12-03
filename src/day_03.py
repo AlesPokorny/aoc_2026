@@ -15,8 +15,8 @@ def part_1(is_test: bool) -> int:
 
     n_squares = 0
 
-    for i, (a_x, a_y) in enumerate(positions):
-        for b_x, b_y in positions[i+1: ]:
+    for i, (a_x, a_y) in enumerate(positions[:-3]):
+        for b_x, b_y in positions[i+1:]:
             if a_y != b_y:
                 break
             size = abs(a_x - b_x)
@@ -49,6 +49,9 @@ def part_2(is_test: bool) -> int:
 
     for i, (a_x, a_y) in enumerate(positions):
         for b_x, b_y in positions[i+1: ]:
+            if b_x <= a_x:
+                continue
+
             dx = b_x - a_x
             dy = b_y - a_y
 
@@ -65,4 +68,4 @@ def part_2(is_test: bool) -> int:
                 if 0 <= d_x <= max_x and 0 <= d_y <= max_y and data[d_y][d_x] == "#":
                     n_squares += 1
 
-    return n_squares // 2
+    return n_squares
