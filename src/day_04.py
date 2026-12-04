@@ -4,28 +4,15 @@ DAY = 4
 
 
 def shortest_sequence(barcode: str) -> int:
-    for pattern_length in range(1, len(barcode) + 1):
-        pattern = ["?"] * pattern_length
-        is_valid = True
-
-        for char_i, char in enumerate(barcode):
-            if char == "?":
-                continue
-
-            pattern_letter = pattern[char_i % pattern_length]
-            if pattern_letter == char:
-                continue
-            if pattern_letter == "?":
-                pattern[char_i % pattern_length] = char
-                continue
-
-            is_valid = False
-            break
-
-        if is_valid:
-            return pattern_length
-
-    return pattern_length
+    for pattern_size in range(1, len(barcode) + 1):
+        for first_letter_index in range(pattern_size):
+            letters = set(barcode[first_letter_index::pattern_size])
+            letters.discard("?")
+            if len(letters) > 1:
+                break
+        else:
+            return pattern_size
+    return 0
 
 
 def part_1(is_test: bool) -> int:
