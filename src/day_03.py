@@ -18,7 +18,7 @@ def part_1(is_test: bool) -> int:
 
     for a_y, a_xs in enumerate(tree_xs_by_row[:-1]):
         for i, a_x in enumerate(a_xs[:-1]):
-            for b_x in a_xs[i+1:]:
+            for b_x in a_xs[i + 1 :]:
                 size = b_x - a_x
                 new_y = a_y + size
 
@@ -42,7 +42,7 @@ def part_2(is_test: bool) -> int:
         y_space_left = max_y - a_y
 
         for a_x in a_xs:
-            for dy, row in enumerate(tree_xs_by_row[a_y:a_y + min(a_x, y_space_left - 1) + 1]):
+            for dy, row in enumerate(tree_xs_by_row[a_y : a_y + min(a_x, y_space_left - 1) + 1]):
                 b_y = dy + a_y
 
                 lo = bisect(row, a_x)

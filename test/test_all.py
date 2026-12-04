@@ -18,6 +18,10 @@ import pytest
         (3, 1, False, 387),
         (3, 2, True, 196),
         (3, 2, False, 1916),
+        (4, 1, True, 31),
+        (4, 1, False, 8221),
+        (4, 2, True, 16),
+        (4, 2, False, 1837),
     ],
 )
 def test_everything_because_why_not(day, part, is_test, expected_result):
@@ -25,7 +29,7 @@ def test_everything_because_why_not(day, part, is_test, expected_result):
 
     if part not in [1, 2]:
         raise ValueError("Typo, you dumb dumb")
-    
+
     method = day_module.part_1 if part == 1 else day_module.part_2
 
     assert method(is_test) == expected_result
