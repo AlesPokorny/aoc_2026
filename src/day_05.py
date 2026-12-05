@@ -6,7 +6,7 @@ from utils import load_input
 DAY = 5
 
 
-def bfs(data, max_depth, max_digits) -> int:
+def bfs(data: list[str], max_depth: int, max_digits: int) -> int:
     buttons = data[0].replace("[", "").replace("]", "").split(" ")
 
     queue = deque([(0, 1)])
@@ -55,9 +55,9 @@ def use_button(current_val: int, button: str) -> int:
 
 def part_1(is_test: bool) -> int:
     data = load_input(DAY, is_test)
-    return bfs(data, max_depth=3, max_digits=float("inf"))
+    return bfs(data, max_depth=3, max_digits=2**32)
 
 
 def part_2(is_test: bool) -> int:
     data = load_input(DAY, is_test)
-    return bfs(data, max_depth=float("inf"), max_digits=4)
+    return bfs(data, max_depth=2**32, max_digits=4)
