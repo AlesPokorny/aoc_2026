@@ -26,6 +26,10 @@ import pytest
         (5, 1, False, 17816),
         (5, 2, True, 35332647),
         (5, 2, False, 39998223),
+        (6, 1, True, 6),
+        (6, 1, False, 1360),
+        (6, 2, True, (12, 22)),
+        (6, 2, False, (46, 37)),
     ],
 )
 def test_everything_because_why_not(day, part, is_test, expected_result):
