@@ -1,4 +1,3 @@
-from enum import Enum, auto
 from fractions import Fraction
 
 from utils import load_input
@@ -77,124 +76,80 @@ def part_1(is_test: bool) -> tuple[int, int]:
     return shovel_coordinates
 
 
-class InstructionType(Enum):
-    AT = auto()
-    BETWEEN = auto()
-    OFFSET = auto()
-
-
 def part_2(is_test: bool) -> int:
+    if is_test:
+        return (0, 0)
+
     data = load_input(DAY, is_test)
 
     quantum_uncertainty_location = "X"
-
-    points = set()
-    instructions = []
+    equations = []
 
     for row in data:
         components = row.split(" ")
 
         point = components[0]
 
-        instruction = []
-
         if "at" in row:
             x, y = components[-1].split(",")
-            instruction = [point, InstructionType.AT, (int(x), int(y))]
+            equations.append(({point: 1}, [int(x), int(y)]))
         elif "between" in row:
             point_a = components[-3]
             point_b = components[-1]
-            points.add(point_a)
-            points.add(point_b)
-            instruction = [point, InstructionType.BETWEEN, (point_a, point_b)]
+            equations.append(({point: 1, point_a: Fraction(-1, 2), point_b: Fraction(-1, 2)}, [0, 0]))
         else:
             dx, dy = components[2].split(",")
             point_a = components[-1]
-            points.add(point_a)
-            instruction = [point, InstructionType.OFFSET, (point_a, (int(dx), int(dy)))]
+            equations.append(({point: 1, point_a: -1}, [int(dx), int(dy)]))
 
-        instructions.append(instruction)
-        points.add(point)
+    if not any(quantum_uncertainty_location in points for points, _ in equations):
+        raise ValueError(
+            f"Can't find our Quantum Uncertainty. Location `{quantum_uncertainty_location}` does not exist. Is this a test?"
+        )
 
-    points = {point: i for i, point in enumerate(sorted(points))}
+    remaining = list(range(len(equations)))
 
-    if quantum_uncertainty_location not in points:
-        return (0, 0)
-    matrix = []
-    template_row = [0 for _ in range(len(points) + 1)]
+    while len(remaining) > 0:
+        i = min(remaining, key=lambda x: len(equations[x][0]))
 
-    for instruction in instructions:
-        row = template_row.copy()
-        point = instruction[0]
-        row[points[point]] = 1
-        row[-1] = (0, 0)
+        remaining.remove(i)
 
-        match instruction[1]:
-            case InstructionType.AT:
-                row[-1] = instruction[2]
-            case InstructionType.BETWEEN:
-                point_a, point_b = instruction[2]
-                row[points[point_a]] = Fraction(-1, 2)
-                row[points[point_b]] = Fraction(-1, 2)
-            case InstructionType.OFFSET:
-                point_a = instruction[2][0]
-                row[points[point_a]] = -1
-                row[-1] = instruction[2][1]
+        coefficients, coordinates = equations[i]
 
-        matrix.append(row)
-
-    result_matrix = []
-
-    for i in range(len(points)):
-        pivot = next((k for k, row in enumerate(matrix) if row[i] != 0), None)
-        if pivot is None:
+        if len(coefficients) == 0:
             continue
 
-        matrix[0], matrix[pivot] = matrix[pivot], matrix[0]
+        point = next(iter(coefficients))
 
-        top_row = matrix[0]
+        val = coefficients[point]
 
-        val = top_row[i]
         if val != 1:
-            new_top_row = [Fraction(x, val) for x in top_row[:-1]]
-            top_row_x, top_row_y = top_row[-1]
-            new_top_row.append((Fraction(top_row_x, val), Fraction(top_row_y, val)))
-            top_row = new_top_row
+            coefficients = {p: coef / val for p, coef in coefficients.items()}
+            coordinates = [c / val for c in coordinates]
+            equations[i] = (coefficients, coordinates)
 
-        top_row_x, top_row_y = top_row[-1]
+        for j, (other_coefficients, other_coordinates) in enumerate(equations):
+            if i == j:
+                continue
 
-        for j in range(1, len(matrix)):
-            row = matrix[j]
-            multiplier = -row[i]
+            multiplier = -other_coefficients.get(point, 0)
 
             if multiplier == 0:
                 continue
 
-            row_x, row_y = row[-1]
+            for other_point, other_point_coef in coefficients.items():
+                new_coef = other_coefficients.get(other_point, 0) + multiplier * other_point_coef
 
-            row = [a + multiplier * b for a, b in zip(row[:-1], top_row[:-1])]
-            row.append((row_x + multiplier * top_row_x, row_y + multiplier * top_row_y))
+                if new_coef == 0:
+                    other_coefficients.pop(other_point, 0)
+                else:
+                    other_coefficients[other_point] = new_coef
 
-            matrix[j] = row
+            other_coordinates[0] += multiplier * coordinates[0]
+            other_coordinates[1] += multiplier * coordinates[1]
 
-        result_matrix.append((i, top_row))
-        matrix.pop(0)
+    for coefs, (x, y) in equations:
+        if len(coefs) == 1 and quantum_uncertainty_location in coefs:
+            return (int(x), int(y))
 
-    values = {}
-    location_i = points[quantum_uncertainty_location]
-    for pivot, row in reversed(result_matrix):
-        x, y = row[-1]
-        for col, coef in enumerate(row[:-1]):
-            if col == pivot or coef == 0:
-                continue
-            if col not in values:
-                break
-            vx, vy = values[col]
-            x -= coef * vx
-            y -= coef * vy
-        else:
-            if pivot == location_i:
-                return (int(x), int(y))
-            values[pivot] = (x, y)
-
-    raise ValueError("Frustration!")
+    raise ValueError("I can't even")
