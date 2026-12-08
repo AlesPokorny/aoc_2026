@@ -34,6 +34,10 @@ import pytest
         (7, 1, False, (16477, 15111)),
         (7, 2, True, (0, 0)),
         (7, 2, False, (15797, 15050)),
+        (8, 1, True, "dceacbed"),
+        (8, 1, False, "sdpbwhcbpghcssbw"),
+        (8, 2, True, "edebcaac"),
+        (8, 2, False, "dppcsdpghwbsdpgc"),
     ],
 )
 def test_everything_because_why_not(day, part, is_test, expected_result):
