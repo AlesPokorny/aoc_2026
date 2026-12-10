@@ -1,7 +1,6 @@
 import heapq
 import math
 from collections import deque
-from functools import lru_cache
 
 from utils import load_input
 
@@ -11,27 +10,26 @@ DAY = 10
 DIRECTIONS = [(-1, 0), (1, 0), (0, 1), (0, -1)]
 
 
-def parse_mazes(data: list[str]) -> list[tuple[tuple[str, ...], ...]]:
+def parse_mazes(data: list[str]) -> list[list[list[str]]]:
     mazes = []
     current = []
 
     for row in data:
         if row.strip() == "":
             if current:
-                mazes.append(tuple(current))
+                mazes.append(current)
                 current = []
             continue
 
-        current.append(tuple(row))
+        current.append(row)
 
     if current:
-        mazes.append(tuple(current))
+        mazes.append(current)
 
     return mazes
 
 
-@lru_cache
-def bfs(maze: tuple[list[str], ...], start: tuple[int, int]) -> int:
+def bfs(maze: list[list[str]], start: tuple[int, int]) -> int:
     queue = deque([(start, 0)])
     seen = set()
 
@@ -80,35 +78,6 @@ def do(data: list[str]) -> int:
     return math.prod(total_steps)
 
 
-def multi_robot_bfs(maze: list[list[str]], starts: list[tuple[int, int]]) -> int:
-    queue = deque([(starts, 0)])
-    seen = set()
-
-    while queue:
-        positions, n_moves = queue.popleft()
-
-        seen.add(tuple(positions))
-
-        for dx, dy in DIRECTIONS:
-            new_positions = [(x + dx, y + dy) for x, y in positions]
-            new_tiles = [maze[y][x] for x, y in new_positions]
-
-            new_positions = [
-                (nx, ny) if new_tiles[i] != "#" else (x, y)
-                for i, ((nx, ny), (x, y)) in enumerate(zip(new_positions, positions))
-            ]
-
-            if tuple(new_positions) in seen:
-                continue
-
-            if all(maze[y][x] == "S" for x, y in new_positions):
-                return n_moves + 1
-
-            queue.append((new_positions, n_moves + 1))
-
-    raise ValueError("Oops, I did it again")
-
-
 def du_hast(data: list[str]) -> int:
     mazes = parse_mazes(data)
 
@@ -123,64 +92,54 @@ def du_hast(data: list[str]) -> int:
     return math.prod(total_steps)
 
 
-class Node:
-    def __init__(self, coordinates: tuple[tuple[int, int], ...], g: int, h: int):
-        self.coordinates = coordinates
-        self.g = g
-        self.h = h
-        self.f = g + h
-
-    def update_h(self, h: int):
-        self.h = h
-        self.f = self.g + h
-
-    def are_robots_in_shelter(self, maze: list[list[str]]) -> bool:
-        return all(maze[y][x] == "S" for x, y in self.coordinates)
-
-    def __eq__(self, other):
-        return self.coordinates == other.coordinates
-
-    def __hash__(self) -> int:
-        return hash(tuple(self.coordinates))
-
-    def __lt__(self, other):
-        return (self.f, self.g) < (other.f, other.g)
+def calculate_heuristic(distances: dict[tuple[int, int], int], coordinates: tuple[tuple[int, int], ...]) -> int:
+    return max(distances[coord] for coord in coordinates)
 
 
-def calculate_heuristic(maze: list[list[str]], coordinates: list[tuple[int, int]]) -> int:
-    return max(bfs(maze, coord) for coord in coordinates)
+def precalculate_shelter_distances(maze: list[list[str]]) -> dict[tuple[int, int], int]:
+    queue = deque((x, y) for y, row in enumerate(maze) for x, tile in enumerate(row) if tile == "S")
+    distances = dict.fromkeys(queue, 0)
+
+    while queue:
+        x, y = queue.popleft()
+        for dx, dy in DIRECTIONS:
+            new_x, new_y = x + dx, y + dy
+            if maze[new_y][new_x] != "#" and (new_x, new_y) not in distances:
+                distances[(new_x, new_y)] = distances[(x, y)] + 1
+                queue.append((new_x, new_y))
+
+    return distances
 
 
 def a_star(maze: list[list[str]], start: tuple[tuple[int, int]]):
-    start_node = Node(coordinates=start, g=0, h=calculate_heuristic(maze, start))
-    open_list = [start_node]
+    distances = precalculate_shelter_distances(maze)
+
+    moves_from_coordinate = {
+        (x, y): [(x + dx, y + dy) if maze[y + dy][x + dx] != "#" else (x, y) for dx, dy in DIRECTIONS]
+        for (x, y) in distances
+    }
+
+    open_list = [(calculate_heuristic(distances, start), 0, start)]
     seen = set()
 
     while open_list:
-        current_node = heapq.heappop(open_list)
+        f, g, current_coordinates = heapq.heappop(open_list)
 
-        if current_node.coordinates in seen:
+        if current_coordinates in seen:
             continue
 
-        if current_node.are_robots_in_shelter(maze):
-            return current_node.g
+        if f == g:
+            return g
 
-        seen.add(current_node.coordinates)
+        seen.add(current_coordinates)
 
-        for dx, dy in DIRECTIONS:
-            new_coordinates = tuple(
-                (x + dx, y + dy) if maze[y + dy][x + dx] != "#" else (x, y) for x, y in current_node.coordinates
-            )
+        for direction_i in range(len(DIRECTIONS)):
+            new_coordinates = tuple(moves_from_coordinate[coord][direction_i] for coord in current_coordinates)
 
             if new_coordinates in seen:
                 continue
 
-            new_node = Node(
-                new_coordinates,
-                g=current_node.g + 1,
-                h=calculate_heuristic(maze, new_coordinates),
-            )
-            heapq.heappush(open_list, new_node)
+            heapq.heappush(open_list, (g + 1 + calculate_heuristic(distances, new_coordinates), g + 1, new_coordinates))
 
     raise ValueError("Failed to shelter robots")
 
