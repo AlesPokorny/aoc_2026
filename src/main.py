@@ -17,7 +17,7 @@ def run_all():
 
     times = []
 
-    for day in range(1, n_days + 1):
+    for day in range(n_days, n_days + 1):
         day_module = importlib.import_module(f"day_{day:02d}")
 
         print(f"------- DAY {day} -------")
