@@ -50,6 +50,10 @@ import pytest
         (11, 1, False, 309390566),
         (11, 2, True, 40),
         (11, 2, False, 235077761236140),
+        (12, 1, True, 19472200),
+        (12, 1, False, 886941768387302),
+        (12, 2, True, "Merry Christmas!"),
+        (12, 2, False, "Merry Christmas!"),
     ],
 )
 def test_everything_because_why_not(day, part, is_test, expected_result):
